@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020203;
+            --card-bg: rgba(8, 8, 12, 0.85);
+            --border-color: rgba(255, 255, 255, 0.07);
+            --border-glow: rgba(255, 255, 255, 0.15);
+            --text-main: #f8f9fc;
+            --text-muted: #8b8d98;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --btn-bg: #121218;
+            --btn-hover: #1c1c24;
+            --danger-hover: rgba(239, 68, 68, 0.15);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.04) 0%, rgba(139, 92, 246, 0.02) 40%, rgba(0, 0, 0, 0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+            animation: pulseGlow 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+
+        .main-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            border-radius: 20px;
+            width: 320px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 30px rgba(255, 255, 255, 0.02);
+        }
+
+        .services-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* Custom Tooltip */
+        .status-indicator::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            right: 0;
+            background: #181822;
+            color: var(--text-main);
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .status-indicator:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .dot.green {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+        }
+
+        .dot.green::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            border-radius: 50%;
+            animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        .dot.red {
+            background-color: var(--accent-red);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+        }
+
+        .dot.red::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            border-radius: 50%;
+            animation: pingRed 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+            75%, 100% { transform: scale(2); opacity: 0; }
+        }
+
+        @keyframes pingRed {
+            75%, 100% { transform: scale(2); opacity: 0; }
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 24px 0;
+        }
+
+        .discord-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 12px 0;
+            background-color: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-sizing: border-box;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .discord-btn:hover {
+            background-color: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .discord-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Team Card Sidebar */
+        .team-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 20px;
+            width: 280px;
+            max-height: 460px;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .team-card::-webkit-scrollbar {
+            width: 4px;
+        }
+        .team-card::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .team-section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--btn-bg);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 50%;
+            background-color: #222;
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .user-role {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+            margin-top: 2px;
+        }
+
+        /* Admin Sidebar Panel */
+        .admin-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 20px;
+            width: 280px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .admin-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .admin-panel::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-12px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .admin-content-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .admin-panel input, .admin-panel select {
+            background: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .admin-panel input:focus, .admin-panel select:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+            background-color: var(--btn-hover);
+        }
+
+        .admin-panel button {
+            background-color: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            padding: 10px 0;
+            border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .admin-panel button:hover {
+            background-color: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .admin-panel button.danger {
+            color: var(--accent-red);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .admin-panel button.danger:hover {
+            background-color: var(--danger-hover);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .admin-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .admin-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #adminMsg {
+            font-size: 12px;
+            text-align: center;
+            min-height: 16px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <div class="main-wrapper">
+        <!-- Status Card -->
+        <div class="card">
+            <div class="services-list" id="servicesContainer">
+                <div class="row" data-name="Perm Spoofer">
+                    <span>Perm Spoofer</span>
+                    <div class="status-indicator" data-tooltip="Operational" data-status-key="green"><div class="dot green"></div></div>
+                </div>
+                <div class="row" data-name="Cleaner">
+                    <span>Cleaner</span>
+                    <div class="status-indicator" data-tooltip="Operational" data-status-key="green"><div class="dot green"></div></div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <a href="https://discord.gg/semi" class="discord-btn" target="_blank">Discord</a>
+        </div>
+
+        <!-- Team Sidebar Card -->
+        <div class="team-card" id="teamCardContainer">
+            <div id="ownerSectionContainer">
+                <div class="team-section-title">Owner</div>
+                <div class="team-list" id="ownerList"></div>
+            </div>
+
+            <div id="devSectionContainer" style="margin-top: 4px;">
+                <div class="team-section-title">Developers</div>
+                <div class="team-list" id="devList"></div>
+            </div>
+
+            <div id="modSectionContainer" style="margin-top: 4px; display: none;">
+                <div class="team-section-title">Moderators</div>
+                <div class="team-list" id="modList"></div>
+            </div>
+        </div>
+
+        <!-- Admin Sidebar Panel -->
+        <div class="admin-panel" id="adminPanel">
+            <!-- Login View -->
+            <div id="loginView" class="admin-content-box">
+                <div class="admin-title">Admin Login</div>
+                <input type="password" id="adminKey" placeholder="Access key...">
+                <button onclick="verifyKey()">Authenticate</button>
+                <div id="adminMsg"></div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="admin-content-box" style="display: none;">
+                <div class="admin-title">State Manager</div>
+                <div class="admin-section" style="border-top: none; padding-top: 0;">
+                    <select id="serviceSelect" onchange="updateServiceStateSelect()"></select>
+                    <select id="statusSelect">
+                        <option value="green">Operational (Up)</option>
+                        <option value="red">Degraded (Down)</option>
+                    </select>
+                    <button onclick="changeStatus()">Update Status</button>
+                </div>
+
+                <div class="admin-title">Tooltip Labels</div>
+                <div class="admin-section">
+                    <input type="text" id="tooltipGreenInput" placeholder="Green hover text" value="Operational">
+                    <input type="text" id="tooltipRedInput" placeholder="Red hover text" value="Degraded">
+                    <button onclick="updateTooltips()">Save Tooltips</button>
+                </div>
+
+                <div class="admin-title">Provision Service</div>
+                <div class="admin-section">
+                    <input type="text" id="newServiceName" placeholder="Service name...">
+                    <button onclick="addService()">Add Service</button>
+                </div>
+
+                <div class="admin-title">Deprecate Service</div>
+                <div class="admin-section">
+                    <select id="deleteServiceSelect"></select>
+                    <button class="danger" onclick="deleteService()">Remove Service</button>
+                </div>
+
+                <div class="admin-title">Team Member Adder</div>
+                <div class="admin-section">
+                    <input type="text" id="newMemberName" placeholder="Name...">
+                    <input type="text" id="newMemberDiscordId" placeholder="Discord ID...">
+                    <input type="text" id="newMemberAvatar" placeholder="Avatar/PFP Image URL...">
+                    <select id="newMemberRole">
+                        <option value="owner">Owner</option>
+                        <option value="dev">Developer</option>
+                        <option value="mod">Moderator</option>
+                    </select>
+                    <button onclick="addTeamMember()">Add Team Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial team data configured with specific requested IDs
+        let teamMembers = [
+            {
+                role: "owner",
+                name: "y",
+                discordId: "314643233625997313",
+                avatar: "https://media.discordapp.net/attachments/1482684122869665874/1535791322600833064/image.png?ex=6a790ca0&is=6a77bb20&hm=63b3ac82558c5fad5fe99c38f624bc2948a15826beb146c305921573b4f2a37b&=&format=webp&quality=lossless"
+            },
+            {
+                role: "dev",
+                name: "$ Lux",
+                discordId: "1163529621686460518",
+                avatar: "https://images-ext-1.discordapp.net/external/wVsohTEE-WNpCozcHrXi_ImwqEh6lGXl6r9Yxc1Rbm0/%3Fsize%3D1024/https/cdn.discordapp.com/avatars/1163529621686460518/0204e33a7ddc25b658128238f9a2c71f.webp?format=webp"
+            }
+        ];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderTeam();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+                e.preventDefault();
+                const panel = document.getElementById('adminPanel');
+                panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+                if (panel.style.display === 'flex' && document.getElementById('loginView').style.display !== 'none') {
+                    setTimeout(() => {
+                        document.getElementById('adminKey').focus();
+                    }, 50);
+                }
+            }
+        });
+
+        function verifyKey() {
+            const keyInput = document.getElementById('adminKey').value;
+            const msg = document.getElementById('adminMsg');
+            if (keyInput === '#adminlolxdsemi') {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('dashboardView').style.display = 'flex';
+                refreshAdminDropdowns();
+            } else {
+                msg.style.color = '#ef4444';
+                msg.textContent = 'Invalid Access Key';
+            }
+        }
+
+        function refreshAdminDropdowns() {
+            const select = document.getElementById('serviceSelect');
+            const deleteSelect = document.getElementById('deleteServiceSelect');
+            select.innerHTML = '';
+            deleteSelect.innerHTML = '';
+            
+            const rows = document.querySelectorAll('#servicesContainer .row');
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                
+                const opt1 = document.createElement('option');
+                opt1.value = name;
+                opt1.textContent = name;
+                select.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = name;
+                opt2.textContent = name;
+                deleteSelect.appendChild(opt2);
+            });
+            updateServiceStateSelect();
+        }
+
+        function updateServiceStateSelect() {
+            const serviceName = document.getElementById('serviceSelect').value;
+            const rows = document.querySelectorAll('#servicesContainer .row');
+            rows.forEach(row => {
+                if (row.getAttribute('data-name') === serviceName) {
+                    const indicator = row.querySelector('.status-indicator');
+                    const currentStatus = indicator.getAttribute('data-status-key');
+                    document.getElementById('statusSelect').value = currentStatus;
+                }
+            });
+        }
+
+        function changeStatus() {
+            const serviceName = document.getElementById('serviceSelect').value;
+            const newStatus = document.getElementById('statusSelect').value;
+            const greenText = document.getElementById('tooltipGreenInput').value;
+            const redText = document.getElementById('tooltipRedInput').value;
+
+            const rows = document.querySelectorAll('#servicesContainer .row');
+            rows.forEach(row => {
+                if (row.getAttribute('data-name') === serviceName) {
+                    const dot = row.querySelector('.dot');
+                    const indicator = row.querySelector('.status-indicator');
+                    dot.className = 'dot ' + newStatus;
+                    indicator.setAttribute('data-status-key', newStatus);
+                    indicator.setAttribute('data-tooltip', newStatus === 'green' ? greenText : redText);
+                }
+            });
+        }
+
+        function updateTooltips() {
+            const greenText = document.getElementById('tooltipGreenInput').value;
+            const redText = document.getElementById('tooltipRedInput').value;
+
+            const indicators = document.querySelectorAll('.status-indicator');
+            indicators.forEach(ind => {
+                const statusKey = ind.getAttribute('data-status-key');
+                ind.setAttribute('data-tooltip', statusKey === 'green' ? greenText : redText);
+            });
+        }
+
+        function addService() {
+            const nameInput = document.getElementById('newServiceName');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const greenText = document.getElementById('tooltipGreenInput').value;
+            const container = document.getElementById('servicesContainer');
+            const newRow = document.createElement('div');
+            newRow.className = 'row';
+            newRow.setAttribute('data-name', name);
+            newRow.innerHTML = `
+                <span>${name}</span>
+                <div class="status-indicator" data-tooltip="${greenText}" data-status-key="green"><div class="dot green"></div></div>
+            `;
+            container.appendChild(newRow);
+            nameInput.value = '';
+            refreshAdminDropdowns();
+        }
+
+        function deleteService() {
+            const serviceName = document.getElementById('deleteServiceSelect').value;
+            if (!serviceName) return;
+
+            const rows = document.querySelectorAll('#servicesContainer .row');
+            rows.forEach(row => {
+                if (row.getAttribute('data-name') === serviceName) {
+                    row.remove();
+                }
+            });
+            refreshAdminDropdowns();
+        }
+
+        function addTeamMember() {
+            const nameInput = document.getElementById('newMemberName');
+            const discordIdInput = document.getElementById('newMemberDiscordId');
+            const avatarInput = document.getElementById('newMemberAvatar');
+            const roleSelect = document.getElementById('newMemberRole');
+
+            const name = nameInput.value.trim();
+            const discordId = discordIdInput.value.trim();
+            const avatar = avatarInput.value.trim() || 'https://cdn.discordapp.com/embed/avatars/0.png';
+            const role = roleSelect.value;
+
+            if (!name) return;
+
+            teamMembers.push({ role, name, discordId, avatar });
+            renderTeam();
+
+            nameInput.value = '';
+            discordIdInput.value = '';
+            avatarInput.value = '';
+        }
+
+        function renderTeam() {
+            const ownerList = document.getElementById('ownerList');
+            const devList = document.getElementById('devList');
+            const modList = document.getElementById('modList');
+
+            const ownerContainer = document.getElementById('ownerSectionContainer');
+            const devContainer = document.getElementById('devSectionContainer');
+            const modContainer = document.getElementById('modSectionContainer');
+
+            ownerList.innerHTML = '';
+            devList.innerHTML = '';
+            modList.innerHTML = '';
+
+            let hasOwners = false;
+            let hasDevs = false;
+            let hasMods = false;
+
+            teamMembers.forEach(member => {
+                const pill = document.createElement('div');
+                pill.className = 'user-pill';
+                pill.innerHTML = `
+                    <img src="${member.avatar}" class="user-avatar" alt="Avatar">
+                    <div class="user-info">
+                        <span class="user-name">${member.name}</span>
+                        <span class="user-role">${member.discordId || ''}</span>
+                    </div>
+                `;
+
+                if (member.role === 'owner') {
+                    ownerList.appendChild(pill);
+                    hasOwners = true;
+                } else if (member.role === 'dev') {
+                    devList.appendChild(pill);
+                    hasDevs = true;
+                } else if (member.role === 'mod') {
+                    modList.appendChild(pill);
+                    hasMods = true;
+                }
+            });
+
+            ownerContainer.style.display = hasOwners ? 'block' : 'none';
+            devContainer.style.display = hasDevs ? 'block' : 'none';
+            modContainer.style.display = hasMods ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
